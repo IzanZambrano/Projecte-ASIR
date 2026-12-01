@@ -2,7 +2,7 @@
 
 Seguir esta guía en **cada** máquina antes de su guía específica.
 Las máquinas son equipos físicos con **Ubuntu Server LTS** (22.04 o 26.04) y
-se administran por SSH desde un PC con Manjaro. Datos de red en
+se administran por SSH desde un PC con Ubuntu 26.04. Datos de red en
 [03-red.md](../03-red.md).
 
 | Máquina | Hostname | IP |
@@ -10,10 +10,11 @@ se administran por SSH desde un PC con Manjaro. Datos de red en
 | Servidor 1 | `srv-app` | 192.168.248.33 (DHCP) |
 | Servidor 2 | `srv-backup` | _pendiente_ (DHCP) |
 
-## 0. Preparar el PC de administración (Manjaro)
+## 0. Preparar el PC de administración (Ubuntu 26.04)
 
 ```bash
-sudo pacman -S --needed openssh git nmap openbsd-netcat
+sudo apt update
+sudo apt install -y openssh-client git nmap netcat-openbsd
 ssh-keygen -t ed25519        # solo si no hay clave (Enter a todo)
 ```
 
