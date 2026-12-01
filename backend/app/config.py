@@ -18,8 +18,9 @@ class Settings(BaseSettings):
     # Prefijo con el que Nginx publica la API ("/api" en srv-app; vacío en local)
     api_root_path: str = ""
 
-    # Búsqueda diaria en PubMed (app/ingesta/programador.py)
+    # Búsqueda diaria en las fuentes fiables (app/ingesta/programador.py)
     ingesta_activa: bool = True
+    ingesta_fuentes: str = "pubmed,clinicaltrials,scielo"
     ingesta_hora: int = Field(6, ge=0, le=23)
     ingesta_minuto: int = Field(0, ge=0, le=59)
     ingesta_zona_horaria: str = "Europe/Madrid"

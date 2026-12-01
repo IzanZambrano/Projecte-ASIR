@@ -43,6 +43,7 @@ services:
       API_ROOT_PATH: /api            # Nginx la publica en /api/ (para que /api/docs funcione)
       NCBI_API_KEY: ${NCBI_API_KEY:-}
       INGESTA_ACTIVA: ${INGESTA_ACTIVA:-true}
+      INGESTA_FUENTES: ${INGESTA_FUENTES:-pubmed,clinicaltrials,scielo}
       INGESTA_HORA: ${INGESTA_HORA:-6}
       INGESTA_MINUTO: ${INGESTA_MINUTO:-0}
       INGESTA_ZONA_HORARIA: ${INGESTA_ZONA_HORARIA:-Europe/Madrid}
@@ -67,7 +68,7 @@ services:
     restart: unless-stopped
     networks: [interna]
     environment:
-      LT_LOAD_ONLY: en,es,ca
+      LT_LOAD_ONLY: en,es,ca,pt      # pt: artículos de SciELO en portugués
       LT_DISABLE_WEB_UI: "true"
       LT_THREADS: "2"
     expose:

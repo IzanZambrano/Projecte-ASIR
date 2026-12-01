@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Alpha Research · Publicaciones sobre sarcoglicanopatías</title>
-  <meta name="description" content="Buscador de publicaciones científicas sobre distrofia muscular de cinturas por déficit de sarcoglicanos, actualizado cada día desde PubMed.">
+  <meta name="description" content="Buscador de publicaciones científicas y ensayos clínicos sobre distrofia muscular de cinturas por déficit de sarcoglicanos, actualizado cada día desde fuentes fiables.">
   <meta name="theme-color" content="#97b238">
   <link rel="icon" href="img/logo.svg" type="image/svg+xml">
   <link rel="preload" href="fuentes/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fuentes/roboto-slab-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="estilos.css?v=5">
+  <link rel="stylesheet" href="estilos.css?v=6">
 </head>
 <body>
   <a class="solo-lectores" href="#publicaciones" data-i18n="saltar">Saltar a las publicaciones</a>
@@ -25,6 +25,8 @@
       </a>
       <nav class="menu" aria-label="Principal" data-i18n-aria="menu.etiqueta">
         <a href="#publicaciones" data-i18n="menu.publicaciones">Publicaciones</a>
+        <a href="#enfermedad" data-i18n="menu.enfermedad">La enfermedad</a>
+        <a href="#fuentes" data-i18n="menu.fuentes">Fuentes</a>
         <a href="#como-funciona" data-i18n="menu.como">Cómo funciona</a>
         <a href="/api/docs" data-i18n="menu.api">API</a>
         <a class="boton boton-pequeno" href="https://www.proyectoalpha.org/colabora/" target="_blank" rel="noopener" data-i18n="menu.colabora">Colabora ↗</a>
@@ -43,7 +45,7 @@
       <div class="contenedor">
         <p class="antetitulo" data-i18n="portada.antetitulo">Distrofia muscular de cinturas · LGMD R3–R6</p>
         <h1 id="titular" data-i18n-html="portada.titular">Toda la investigación sobre sarcoglicanopatías, <em>en un solo lugar.</em></h1>
-        <p class="entradilla" data-i18n="portada.entradilla">Cada día recopilamos las nuevas publicaciones científicas de PubMed para que pacientes, familias e investigadores las encuentren de forma sencilla.</p>
+        <p class="entradilla" data-i18n="portada.entradilla">Cada día recopilamos las nuevas publicaciones científicas y los ensayos clínicos de fuentes fiables (PubMed, ClinicalTrials.gov y SciELO) para que pacientes, familias e investigadores los encuentren de forma sencilla.</p>
 
         <form class="buscador" id="formulario" role="search" aria-label="Buscar publicaciones" data-i18n-aria="buscador.etiqueta">
           <div class="buscador-fila">
@@ -60,6 +62,25 @@
               <input id="autor" name="autor" type="text" data-i18n-ph="buscador.autor.ph" placeholder="Apellido del autor" autocomplete="off">
             </div>
             <div>
+              <label for="subtipo" data-i18n="buscador.subtipo">Sarcoglicano</label>
+              <select id="subtipo" name="subtipo">
+                <option value="" data-i18n="buscador.subtipo.todos">Todos</option>
+                <option value="alfa" data-i18n="subtipo.alfa.op">Alfa · LGMD2D / LGMDR3</option>
+                <option value="beta" data-i18n="subtipo.beta.op">Beta · LGMD2E / LGMDR4</option>
+                <option value="gamma" data-i18n="subtipo.gamma.op">Gamma · LGMD2C / LGMDR5</option>
+                <option value="delta" data-i18n="subtipo.delta.op">Delta · LGMD2F / LGMDR6</option>
+              </select>
+            </div>
+            <div>
+              <label for="fuente" data-i18n="buscador.fuente">Fuente</label>
+              <select id="fuente" name="fuente">
+                <option value="" data-i18n="buscador.fuente.todas">Todas</option>
+                <option value="PubMed">PubMed</option>
+                <option value="ClinicalTrials.gov">ClinicalTrials.gov</option>
+                <option value="SciELO">SciELO</option>
+              </select>
+            </div>
+            <div>
               <label for="desde" data-i18n="buscador.desde">Publicado desde</label>
               <input id="desde" name="desde" type="date">
             </div>
@@ -71,11 +92,11 @@
           </div>
           <div class="sugerencias" id="sugerencias">
             <span data-i18n="buscador.frecuentes">Búsquedas frecuentes:</span>
-            <button type="button" data-q="limb-girdle">limb-girdle</button>
-            <button type="button" data-q="sarcoglycan">sarcoglycan</button>
-            <button type="button" data-q="variant">variant</button>
             <button type="button" data-q="gene therapy">gene therapy</button>
-            <button type="button" data-q="dystrophy">dystrophy</button>
+            <button type="button" data-q="sarcoglycan">sarcoglycan</button>
+            <button type="button" data-q="natural history">natural history</button>
+            <button type="button" data-q="cardiomyopathy">cardiomyopathy</button>
+            <button type="button" data-q="variant">variant</button>
           </div>
         </form>
 
@@ -90,7 +111,7 @@
           </div>
           <div class="cifra">
             <span class="cifra-icono" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M3 12h18M12 3c2.5 2.7 3.5 5.7 3.5 9s-1 6.3-3.5 9c-2.5-2.7-3.5-5.7-3.5-9s1-6.3 3.5-9z"/></svg></span>
-            <div><strong>PubMed</strong><span data-i18n="cifras.fuente">fuente: NCBI · National Library of Medicine</span></div>
+            <div><strong data-i18n="cifras.fuentes">5 fuentes fiables</strong><span data-i18n="cifras.fuente">recomendadas por Proyecto Alpha</span></div>
           </div>
         </div>
       </div>
@@ -102,8 +123,62 @@
           <h2 id="titulo-publicaciones" data-i18n="pub.titulo">Publicaciones</h2>
           <p class="resumen" id="resumen" aria-live="polite"></p>
         </div>
-        <ol class="resultados" id="resultados"></ol>
+        <div class="pestanas" role="tablist" aria-label="Tipo de información" data-i18n-aria="pestanas.etiqueta" id="pestanas">
+          <button type="button" role="tab" data-tipo="" id="pestana-todo" aria-controls="resultados">
+            <span data-i18n="pestanas.todo">Todo</span> <span class="contador" id="contador-todo"></span>
+          </button>
+          <button type="button" role="tab" data-tipo="investigacion" id="pestana-investigacion" aria-controls="resultados">
+            <span data-i18n="pestanas.investigacion">Información de médicos y científicos</span> <span class="contador" id="contador-investigacion"></span>
+          </button>
+          <button type="button" role="tab" data-tipo="ensayo" id="pestana-ensayo" aria-controls="resultados">
+            <span data-i18n="pestanas.ensayo">Ensayos y estudios con pacientes</span> <span class="contador" id="contador-ensayo"></span>
+          </button>
+        </div>
+        <p class="pestana-explicacion" id="pestana-explicacion"></p>
+        <ol class="resultados" id="resultados" role="tabpanel"></ol>
         <nav class="paginacion oculto" id="paginacion" aria-label="Páginas de resultados" data-i18n-aria="pub.paginas"></nav>
+      </div>
+    </section>
+
+    <section class="seccion fondo-gris" id="enfermedad" aria-labelledby="titulo-enfermedad">
+      <div class="contenedor">
+        <div class="seccion-cabecera">
+          <h2 id="titulo-enfermedad" data-i18n="enf.titulo">Qué enfermedad buscamos</h2>
+        </div>
+        <p class="texto-intro" data-i18n="enf.intro">Alpha Research recopila información solo sobre la distrofia muscular de cinturas por déficit de sarcoglicanos (sarcoglicanopatías). Hay muchos otros tipos de distrofia de cinturas que no se incluyen. Cada subtipo tiene un nombre antiguo y uno actual: en los artículos aparecen los dos.</p>
+        <div class="subtipos">
+          <article class="subtipo">
+            <h3><span data-i18n="subtipo.alfa">Alfa-sarcoglicano</span> <span class="gen">SGCA</span></h3>
+            <dl><dt data-i18n="enf.antigua">Nombre antiguo</dt><dd>LGMD2D</dd><dt data-i18n="enf.actual">Nombre actual</dt><dd>LGMDR3</dd></dl>
+            <button class="enlace-boton" type="button" data-subtipo="alfa" data-i18n="enf.ver">Ver publicaciones →</button>
+          </article>
+          <article class="subtipo">
+            <h3><span data-i18n="subtipo.beta">Beta-sarcoglicano</span> <span class="gen">SGCB</span></h3>
+            <dl><dt data-i18n="enf.antigua">Nombre antiguo</dt><dd>LGMD2E</dd><dt data-i18n="enf.actual">Nombre actual</dt><dd>LGMDR4</dd></dl>
+            <button class="enlace-boton" type="button" data-subtipo="beta" data-i18n="enf.ver">Ver publicaciones →</button>
+          </article>
+          <article class="subtipo">
+            <h3><span data-i18n="subtipo.gamma">Gamma-sarcoglicano</span> <span class="gen">SGCG</span></h3>
+            <dl><dt data-i18n="enf.antigua">Nombre antiguo</dt><dd>LGMD2C</dd><dt data-i18n="enf.actual">Nombre actual</dt><dd>LGMDR5</dd></dl>
+            <button class="enlace-boton" type="button" data-subtipo="gamma" data-i18n="enf.ver">Ver publicaciones →</button>
+          </article>
+          <article class="subtipo">
+            <h3><span data-i18n="subtipo.delta">Delta-sarcoglicano</span> <span class="gen">SGCD</span></h3>
+            <dl><dt data-i18n="enf.antigua">Nombre antiguo</dt><dd>LGMD2F</dd><dt data-i18n="enf.actual">Nombre actual</dt><dd>LGMDR6</dd></dl>
+            <button class="enlace-boton" type="button" data-subtipo="delta" data-i18n="enf.ver">Ver publicaciones →</button>
+          </article>
+        </div>
+        <p class="nota" data-i18n="enf.terminos">Otros términos de búsqueda: sarcoglycan deficiency (deficiencia de sarcoglicanos), sarcoglycan-related muscular dystrophy (distrofia muscular relacionada con los sarcoglicanos) y limb-girdle muscular dystrophy, LGMD (distrofia muscular de cinturas).</p>
+      </div>
+    </section>
+
+    <section class="seccion" id="fuentes" aria-labelledby="titulo-fuentes">
+      <div class="contenedor">
+        <div class="seccion-cabecera">
+          <h2 id="titulo-fuentes" data-i18n="fuentes.titulo">Fuentes fiables</h2>
+        </div>
+        <p class="texto-intro" data-i18n="fuentes.intro">Toda la información sale de estas fuentes, recomendadas por la asociación Proyecto Alpha. Las tres primeras se consultan automáticamente cada día; Dialnet y Google Scholar no permiten la descarga automática, así que te dejamos la búsqueda preparada.</p>
+        <ul class="fuentes" id="lista-fuentes"></ul>
       </div>
     </section>
 
@@ -153,6 +228,8 @@
           <h4 data-i18n="pie.explorar">Explorar</h4>
           <ul>
             <li><a href="#publicaciones" data-i18n="menu.publicaciones">Publicaciones</a></li>
+            <li><a href="#enfermedad" data-i18n="menu.enfermedad">La enfermedad</a></li>
+            <li><a href="#fuentes" data-i18n="menu.fuentes">Fuentes</a></li>
             <li><a href="#como-funciona" data-i18n="menu.como">Cómo funciona</a></li>
             <li><a href="/api/docs" data-i18n="pie.docs">Documentación de la API</a></li>
           </ul>
@@ -162,6 +239,8 @@
           <ul>
             <li><a href="https://www.proyectoalpha.org/" target="_blank" rel="noopener" data-i18n="pie.asociacion">Asociación Proyecto Alpha ↗</a></li>
             <li><a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubMed ↗</a></li>
+            <li><a href="https://clinicaltrials.gov/" target="_blank" rel="noopener">ClinicalTrials.gov ↗</a></li>
+            <li><a href="https://scielo.org/" target="_blank" rel="noopener">SciELO ↗</a></li>
           </ul>
         </div>
       </div>
@@ -179,7 +258,7 @@
 
   <div class="aviso oculto" id="aviso" role="status"></div>
 
-  <script src="i18n.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="i18n.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

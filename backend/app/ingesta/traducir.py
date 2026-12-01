@@ -23,9 +23,14 @@ from app.db import conectar
 
 IDIOMA_ORIGEN = "en"
 
+# PubMed y ClinicalTrials.gov están en inglés; SciELO puede estar en inglés,
+# castellano o portugués: para esa fuente LibreTranslate detecta el idioma.
+FUENTES_MULTIIDIOMA = ("SciELO",)
+
 SQL_PENDIENTES = """
-SELECT p.id, p.title, p.abstract
+SELECT p.id, p.title, p.abstract, s.name AS fuente
 FROM papers p
+LEFT JOIN sources s ON s.id = p.source_id
 WHERE NOT EXISTS (
     SELECT 1 FROM paper_traducciones t WHERE t.paper_id = p.id AND t.idioma = %(idioma)s
 )
@@ -67,11 +72,11 @@ def idiomas_disponibles() -> set[str]:
     return set()
 
 
-def traducir_textos(textos: list[str], destino: str) -> list[str]:
-    """Traduce varios textos del inglés a `destino` en una sola petición."""
+def traducir_textos(textos: list[str], destino: str, origen: str = IDIOMA_ORIGEN) -> list[str]:
+    """Traduce varios textos de `origen` ("auto" = detectarlo) a `destino` en una sola petición."""
     respuesta = _post(
         "/translate",
-        {"q": textos, "source": IDIOMA_ORIGEN, "target": destino, "format": "text"},
+        {"q": textos, "source": origen, "target": destino, "format": "text"},
         timeout=300,  # un resumen largo puede tardar en un servidor sin GPU
     )
     traducidos = respuesta["translatedText"]
@@ -97,7 +102,8 @@ def traducir_pendientes(limite: int = 200) -> dict:
         for paper in pendientes:
             textos = [paper["title"]] + ([paper["abstract"]] if paper["abstract"] else [])
             try:
-                traducidos = traducir_textos(textos, idioma)
+                origen = "auto" if paper["fuente"] in FUENTES_MULTIIDIOMA else IDIOMA_ORIGEN
+                traducidos = traducir_textos(textos, idioma, origen)
             except (httpx.HTTPError, KeyError) as e:
                 errores += 1
                 print(f"Traducción {idioma} del artículo {paper['id']}: {e}", file=sys.stderr)

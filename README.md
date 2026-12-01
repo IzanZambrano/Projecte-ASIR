@@ -12,7 +12,7 @@ Alpha Research tiene como objetivo centralizar publicaciones y estudios científ
 
 El repositorio recoge el desarrollo de la aplicación, la configuración de la infraestructura, la documentación técnica y el seguimiento del proyecto.
 
-> **Estado:** la infraestructura (dos servidores) y la aplicación (API, ingesta diaria de PubMed con traducción y web de consulta) están en marcha. Consulta el [Roadmap](#roadmap).
+> **Estado:** la infraestructura (dos servidores) y la aplicación (API, ingesta diaria de PubMed, ClinicalTrials.gov y SciELO con traducción, y web de consulta) están en marcha. Consulta el [Roadmap](#roadmap).
 
 ---
 
@@ -30,11 +30,13 @@ El repositorio recoge el desarrollo de la aplicación, la configuración de la i
 
 - [x] Registro y consulta de publicaciones científicas.
 - [x] Búsqueda por texto (título y resumen), autor y fecha.
-- [x] Búsqueda automática diaria de nuevas publicaciones en PubMed.
+- [x] Búsqueda automática diaria en las fuentes fiables que recomienda la asociación Proyecto Alpha: PubMed, ClinicalTrials.gov y SciELO (Dialnet y Google Scholar, con la búsqueda preparada). Ver [docs/10](docs/10-fuentes-y-busqueda.md).
+- [x] Solo la distrofia de cinturas por déficit de sarcoglicanos (LGMD2C–2F / LGMDR3–R6), con sus nombres antiguos y actuales.
+- [x] Pestañas para separar la información de médicos y científicos de los ensayos y estudios con pacientes reales (estado y fase de cada ensayo).
+- [x] Filtros por subtipo de sarcoglicano (alfa, beta, gamma, delta) y por fuente.
 - [x] Título y resumen traducidos al español y al catalán (LibreTranslate propio).
 - [x] API REST para consulta de datos (documentación en `/api/docs`).
 - [x] Interfaz web de consulta y filtrado (español, inglés y catalán).
-- [ ] Filtro por fuente (cuando haya fuentes además de PubMed).
 - [ ] Resúmenes automáticos de los estudios (más cortos que el resumen original).
 
 ---
@@ -48,7 +50,7 @@ El repositorio recoge el desarrollo de la aplicación, la configuración de la i
 | Backend | Python + FastAPI |
 | Base de datos | PostgreSQL |
 | Frontend | HTML, CSS y JavaScript sin librerías, servido por Nginx (estilo de Proyecto Alpha: verde #97b238, Roboto y Roboto Slab) |
-| Automatización | Ingesta periódica desde PubMed |
+| Automatización | Ingesta diaria desde PubMed, ClinicalTrials.gov y SciELO |
 | Proxy y HTTPS | Nginx |
 | Monitorización | Uptime Kuma, Prometheus, Grafana |
 
@@ -74,7 +76,7 @@ Projecte-ASIR/
 ├── backend/                  # API FastAPI
 │   └── app/
 │       ├── main.py
-│       └── ingesta/          # Búsqueda automática en PubMed
+│       └── ingesta/          # Búsqueda automática (PubMed, ClinicalTrials.gov, SciELO)
 ├── frontend/                 # Web estática que sirve Nginx
 ├── database/
 │   ├── schema.sql            # Tablas
@@ -129,6 +131,7 @@ cp infra/srv-app/.env.example infra/srv-app/.env && nano infra/srv-app/.env
 | [07 Monitorización](docs/07-monitorizacion.md) | Uptime Kuma, Prometheus y Grafana |
 | [08 Pruebas](docs/08-pruebas.md) | Qué se ha probado y resultados |
 | [09 Seguimiento](docs/09-seguimiento.md) | Diario, problemas y soluciones |
+| [10 Fuentes y búsqueda](docs/10-fuentes-y-busqueda.md) | Fuentes fiables, ensayos frente a información científica y términos exactos de la enfermedad |
 
 ---
 

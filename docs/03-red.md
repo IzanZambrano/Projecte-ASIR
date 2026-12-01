@@ -49,4 +49,4 @@ PostgreSQL, ni siquiera sale de la red interna de Docker).
 | srv-backup | las 2 | 9100/tcp | node-exporter | Métricas para Prometheus |
 | Red admin | las 2 | 22/tcp | SSH | Administración |
 | Red admin | srv-backup | 3000, 3001, 9090/tcp | Grafana, Uptime Kuma, Prometheus | Paneles de monitorización |
-| srv-app | Internet | 443/tcp | PubMed | Ingesta de publicaciones |
+| srv-app | Internet | 443/tcp | PubMed (eutils.ncbi.nlm.nih.gov), ClinicalTrials.gov, SciELO (search.scielo.org) | Ingesta diaria de publicaciones y ensayos |
