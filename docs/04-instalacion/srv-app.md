@@ -140,30 +140,98 @@ docker compose exec -T alpha-db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -U "
 ## Anexo: paso desde srv-web + srv-db
 
 La primera versión tenía la web (srv-web, 192.168.248.33) y la base de datos
-(srv-db, 192.168.248.9) en dos máquinas. Para pasar a srv-app en la máquina
-de srv-web, **antes de hacer `git pull`** (el pull borra `infra/srv-web` y
-`infra/srv-db`):
+(srv-db, 192.168.248.9) en dos máquinas. srv-app se monta **en la máquina de
+srv-web**, que conserva su IP (192.168.248.33), así que no hay que cambiar
+ninguna IP en el repositorio. srv-db queda libre.
+
+Los contenedores nuevos se llaman igual que los antiguos (`alpha-nginx`,
+`alpha-api`...), así que **hay que parar los antiguos antes** de arrancar
+srv-app. Y hay que hacerlo **antes de `git pull`**, porque el pull borra
+`infra/srv-web` e `infra/srv-db` (el `.env` y los certificados no están en Git
+y se quedan en esas carpetas).
+
+### 1. En srv-db: copia de los datos y apagado
 
 ```bash
-# En srv-web: parar los contenedores antiguos (conserva los volúmenes)
-cd ~/Projecte-ASIR/infra/srv-web && docker compose down
-
-# Opcional, en srv-db: llevarse los datos antes de apagarla
 cd ~/Projecte-ASIR/infra/srv-db
 docker compose exec -T alpha-db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --format=custom' > ~/alpha_db.dump
-docker compose down
+ls -lh ~/alpha_db.dump        # no debe pesar 0 bytes
+grep PASSWORD .env            # apuntar las dos contraseñas para reutilizarlas
+docker compose down           # sin -v: el volumen se conserva por si acaso
 ```
 
-Después, en la máquina de srv-web: `git pull`, `sistema-base.sh srv-app`,
-`.env` (se pueden reutilizar las dos contraseñas de srv-db), copiar los
-certificados de `infra/srv-web/nginx/certs/` a `infra/srv-app/nginx/certs/` y
-`deploy.sh srv-app`. Los datos se restauran con `scripts/restore.sh` o se
-vuelven a descargar de PubMed con la ingesta.
+### 2. En el PC de administración: pasar la copia a srv-web
 
-Los modelos del traductor ya descargados se pueden reaprovechar copiando el
-volumen antiguo al nuevo (antes del primer `deploy.sh srv-app`):
+Los servidores solo aceptan SSH con clave y no tienen la del otro, así que la
+copia pasa por el PC de administración:
 
 ```bash
+scp USUARIO@192.168.248.9:~/alpha_db.dump ~/
+scp ~/alpha_db.dump USUARIO@192.168.248.33:~/
+```
+
+### 3. En srv-web: parar lo antiguo y actualizar el repositorio
+
+```bash
+cd ~/Projecte-ASIR/infra/srv-web && docker compose down
+# Si ya se había hecho git pull y no está compose.yaml:  docker compose -p srv-web down
+cd ~/Projecte-ASIR
+git status                    # si hay cambios locales: git stash
+git pull --ff-only
+```
+
+### 4. En srv-app: sistema base, `.env` y certificados
+
+```bash
+cd ~/Projecte-ASIR/infra/comun
+sudo bash sistema-base.sh srv-app      # cambia el hostname a srv-app y rehace ufw
+exit                                    # volver a entrar por SSH
+
+cd ~/Projecte-ASIR/infra/srv-app
+cp .env.example .env
+nano .env                     # las mismas contraseñas que tenía srv-db
+chmod 600 .env
+cp ../srv-web/nginx/certs/*.pem nginx/certs/   # si no había, crearlos (apartado 2)
+chmod 600 nginx/certs/privkey.pem
+```
+
+### 5. En srv-app: reaprovechar los modelos del traductor
+
+Antes del primer `deploy.sh`, para no volver a descargar ~2 GB:
+
+```bash
+docker volume ls | grep lt_modelos     # el antiguo es srv-web_lt_modelos
 docker volume create alpha_lt_modelos
 docker run --rm -v srv-web_lt_modelos:/de -v alpha_lt_modelos:/a alpine cp -a /de/. /a/
 ```
+
+### 6. En srv-app: arrancar y restaurar los datos
+
+```bash
+~/Projecte-ASIR/scripts/deploy.sh srv-app
+cd ~/Projecte-ASIR/infra/srv-app && docker compose ps   # esperar a que alpha-db esté healthy
+
+~/Projecte-ASIR/scripts/restore.sh ~/alpha_db.dump      # escribir SI
+```
+
+Después, aplicar las migraciones (por si la copia tenía el esquema antiguo; se
+pueden ejecutar varias veces) y volver a dar los permisos a `alpha_app` sobre
+las tablas restauradas:
+
+```bash
+cd ~/Projecte-ASIR/infra/srv-app
+for m in ../../database/migraciones/*.sql; do
+  docker compose exec -T alpha-db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < "$m"
+done
+docker compose exec -T alpha-db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" bash /docker-entrypoint-initdb.d/03-permisos.sh'
+docker compose restart api
+```
+
+Si no interesa conservar los datos antiguos, en lugar de restaurar se pueden
+volver a descargar de PubMed (apartado 5).
+
+### 7. Comprobar
+
+Las mismas pruebas del apartado 4 (`/api/health`, redirección a HTTPS y
+PostgreSQL cerrado desde fuera), y en el navegador `https://192.168.248.33`
+debe mostrar las publicaciones que había antes.
