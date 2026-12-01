@@ -18,3 +18,9 @@
 | 14 | Buscador web | Abrir `https://<srv-app>/`, buscar `sarcoglycan`, filtrar por autor y abrir una ficha | Lista de resultados y ficha con enlaces a PubMed y DOI | | |
 | 15 | Documentación de la API | Abrir `https://<srv-app>/api/docs` | Swagger carga y permite probar `/papers` | | |
 | 16 | La API no recibe la contraseña del administrador | `docker exec alpha-api env \| grep PASSWORD` | Solo aparece la de `alpha_app` | | |
+| 17 | Ensayos de ClinicalTrials.gov | `docker exec alpha-api python -m app.ingesta.clinicaltrials` | Lista de ensayos (NCT…) con estado y fase | | |
+| 18 | Artículos de SciELO | `docker exec alpha-api python -m app.ingesta.scielo` | Lista de artículos (o error claro si SciELO cambia su formato) | | |
+| 19 | Una fuente caída no para las demás | Cortar la salida a una fuente y lanzar `python -m app.ingesta.guardar 20` | Error solo en esa fuente; las demás guardan | | |
+| 20 | Pestañas Información / Ensayos | En la web, pulsar «Ensayos y estudios con pacientes» | Solo ensayos; los contadores de las 3 pestañas suman el total | | |
+| 21 | Solo sarcoglicanopatías | `python -m app.ingesta.depurar` tras limpiar | `Artículos que no son de sarcoglicanopatías: 0` | | |
+| 22 | Filtro por subtipo | `curl -k 'https://192.168.248.33/api/papers?subtipo=beta'` | Solo artículos de beta-sarcoglicano (LGMD2E/R4) | | |

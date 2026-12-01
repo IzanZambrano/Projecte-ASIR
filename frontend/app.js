@@ -4,7 +4,9 @@
 
 const API = "/api";
 const POR_PAGINA = 10;
-const FILTROS = ["q", "autor", "desde", "hasta"];
+// Campos del formulario; "tipo" (pestañas Información / Ensayos) va aparte
+const FILTROS = ["q", "autor", "subtipo", "fuente", "desde", "hasta"];
+const TIPOS = ["", "investigacion", "ensayo"];
 const $ = (id) => document.getElementById(id);
 const { t, locale } = window.I18N; // textos traducidos (i18n.js)
 
@@ -106,12 +108,14 @@ function leerURL() {
   const p = new URLSearchParams(location.search);
   const estado = { pagina: Math.max(1, parseInt(p.get("pagina"), 10) || 1), id: p.get("id") || "" };
   for (const k of FILTROS) estado[k] = p.get(k) || "";
+  estado.tipo = TIPOS.includes(p.get("tipo")) ? p.get("tipo") : "";
   return estado;
 }
 
 function escribirURL(estado, reemplazar = false) {
   const p = new URLSearchParams();
   for (const k of FILTROS) if (estado[k]) p.set(k, estado[k]);
+  if (estado.tipo) p.set("tipo", estado.tipo);
   if (estado.pagina > 1) p.set("pagina", estado.pagina);
   if (estado.id) p.set("id", estado.id);
   if (window.I18N.actual() !== "es") p.set("lang", window.I18N.actual());
@@ -145,6 +149,8 @@ async function buscar() {
 
   const params = new URLSearchParams({ pagina: estado.pagina, por_pagina: POR_PAGINA, lang: window.I18N.actual() });
   for (const k of FILTROS) if (estado[k]) params.set(k, estado[k]);
+  if (estado.tipo) params.set("tipo", estado.tipo);
+  marcarPestana(estado.tipo);
 
   const id = ++peticionActual;
   $("resultados").setAttribute("aria-busy", "true");
@@ -168,6 +174,29 @@ async function buscar() {
   }
 }
 
+// Textos de ClinicalTrials.gov: la API guarda códigos (RECRUITING, PHASE2...)
+function estadoEnsayo(codigo) {
+  return codigo ? t(`ensayo.estado.${codigo}`) : null;
+}
+
+function faseEnsayo(fase) {
+  return fase ? fase.split("/").map((f) => t(`ensayo.fase.${f}`)).join(" / ") : null;
+}
+
+const ESTADOS_ABIERTOS = ["RECRUITING", "NOT_YET_RECRUITING", "ENROLLING_BY_INVITATION"];
+
+function etiquetasTipo(a) {
+  const esEnsayo = a.tipo === "ensayo";
+  return [
+    el("span", { class: `etiqueta etiqueta-${esEnsayo ? "ensayo" : "investigacion"}`, texto: t(esEnsayo ? "tipo.ensayo" : "tipo.investigacion") }),
+    a.estado_ensayo && el("span", {
+      class: `etiqueta ${ESTADOS_ABIERTOS.includes(a.estado_ensayo) ? "etiqueta-abierto" : ""}`,
+      texto: estadoEnsayo(a.estado_ensayo),
+    }),
+    a.fase && el("span", { class: "etiqueta", texto: faseEnsayo(a.fase) }),
+  ];
+}
+
 function tarjeta(a) {
   const f = partesFecha(a.publication_date);
   return el("li", { class: "articulo", onclick: (e) => { if (!e.target.closest("a")) abrirFicha(a.id); } },
@@ -176,12 +205,14 @@ function tarjeta(a) {
         : el("span", { class: "mes", texto: t("fecha.sf") }),
     ),
     el("div", { class: "articulo-cuerpo" },
-      a.journal && el("p", { class: "revista", texto: a.journal }),
-      el("h3", { lang: a.traducido ? window.I18N.actual() : "en" }, el("button", { type: "button", texto: a.title })),
+      el("p", { class: "revista", texto: [a.source, a.journal || a.patrocinador].filter(Boolean).join(" · ") }),
+      el("h3", { lang: a.traducido ? window.I18N.actual() : null }, el("button", { type: "button", texto: a.title })),
       el("p", { class: "autores", texto: autoresCortos(a.authors) }),
       el("div", { class: "articulo-pie" },
         el("span", { class: "solo-lectores", texto: t("tarjeta.publicado", { fecha: fechaLarga(a.publication_date) }) }),
-        a.pmid && el("span", { class: "etiqueta", texto: `PMID ${a.pmid}` }),
+        etiquetasTipo(a),
+        a.pmid ? el("span", { class: "etiqueta", texto: `PMID ${a.pmid}` })
+          : a.id_externo && a.source === "ClinicalTrials.gov" && el("span", { class: "etiqueta", texto: a.id_externo }),
         a.doi && el("span", { class: "etiqueta", texto: "DOI" }),
         el("span", { class: "ver-ficha", "aria-hidden": "true", texto: t("tarjeta.ver") }),
       ),
@@ -189,16 +220,18 @@ function tarjeta(a) {
   );
 }
 
-function pintarResultados({ total, resultados }, estado) {
+function pintarResultados({ total, resultados, por_tipo: porTipo }, estado) {
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
-  const hayFiltros = FILTROS.some((k) => estado[k]);
+  const hayFiltros = FILTROS.some((k) => estado[k]) || estado.tipo;
+  pintarContadores(porTipo);
 
   if (total === 0) {
     $("resumen").textContent = "";
     $("paginacion").classList.add("oculto");
+    const sinEnsayos = estado.tipo === "ensayo" && !FILTROS.some((k) => estado[k]);
     poner($("resultados"), el("li", { class: "mensaje" },
-      el("strong", { texto: hayFiltros ? t("res.ninguno") : t("res.vacio") }),
-      hayFiltros ? t("res.ninguno.p") : t("res.vacio.p"),
+      el("strong", { texto: sinEnsayos ? t("res.sinEnsayos") : hayFiltros ? t("res.ninguno") : t("res.vacio") }),
+      sinEnsayos ? t("res.sinEnsayos.p") : hayFiltros ? t("res.ninguno.p") : t("res.vacio.p"),
     ));
     return;
   }
@@ -213,6 +246,47 @@ function pintarResultados({ total, resultados }, estado) {
   poner($("resultados"), ...resultados.map(tarjeta));
   pintarPaginacion(estado.pagina, paginas);
 }
+
+// ---------------------------------------------------------------------------
+// Pestañas: Todo / Información de médicos y científicos / Ensayos con pacientes
+// ---------------------------------------------------------------------------
+
+function marcarPestana(tipo) {
+  for (const boton of $("pestanas").querySelectorAll("[role=tab]")) {
+    const activa = boton.dataset.tipo === tipo;
+    boton.setAttribute("aria-selected", activa ? "true" : "false");
+    boton.tabIndex = activa ? 0 : -1;
+  }
+  $("pestana-explicacion").textContent = t(`pestanas.explica.${tipo || "todo"}`);
+}
+
+function pintarContadores(porTipo) {
+  if (!porTipo) return;
+  const { investigacion = 0, ensayo = 0 } = porTipo;
+  $("contador-todo").textContent = numero(investigacion + ensayo);
+  $("contador-investigacion").textContent = numero(investigacion);
+  $("contador-ensayo").textContent = numero(ensayo);
+}
+
+function cambiarPestana(tipo) {
+  escribirURL({ ...leerURL(), tipo, pagina: 1, id: "" });
+  buscar();
+}
+
+$("pestanas").addEventListener("click", (e) => {
+  const boton = e.target.closest("[role=tab]");
+  if (boton) cambiarPestana(boton.dataset.tipo);
+});
+// Flechas izquierda/derecha para moverse entre pestañas (patrón ARIA)
+$("pestanas").addEventListener("keydown", (e) => {
+  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+  e.preventDefault();
+  const i = TIPOS.indexOf(leerURL().tipo);
+  const siguiente = e.key === "Home" ? 0 : e.key === "End" ? TIPOS.length - 1
+    : (i + (e.key === "ArrowRight" ? 1 : -1) + TIPOS.length) % TIPOS.length;
+  cambiarPestana(TIPOS[siguiente]);
+  $("pestanas").querySelector(`[data-tipo="${TIPOS[siguiente]}"]`).focus();
+});
 
 function pintarPaginacion(actual, paginas) {
   const nav = $("paginacion");
@@ -247,8 +321,10 @@ function irAPagina(n) {
 
 function cita(a) {
   const anio = a.publication_date ? a.publication_date.slice(0, 4) : t("cita.sf");
-  return [autoresCortos(a.authors, 6) + ".", a.title_original || a.title, a.journal ? `${a.journal}.` : "", `${anio}.`,
-    a.doi ? `doi:${a.doi}.` : "", a.pmid ? `PMID: ${a.pmid}.` : ""].filter(Boolean).join(" ");
+  const ensayo = a.source === "ClinicalTrials.gov";
+  return [a.authors ? autoresCortos(a.authors, 6) + "." : "", a.title_original || a.title,
+    a.journal ? `${a.journal}.` : "", ensayo ? `ClinicalTrials.gov ${a.id_externo}.` : "", `${anio}.`,
+    a.doi ? `doi:${a.doi}.` : "", a.pmid ? `PMID: ${a.pmid}.` : "", ensayo ? a.url : ""].filter(Boolean).join(" ");
 }
 
 async function copiarCita(a) {
@@ -275,30 +351,39 @@ async function abrirFicha(id, desdeURL = false) {
 
   try {
     const a = await pedir(`/papers/${encodeURIComponent(id)}?lang=${window.I18N.actual()}`);
+    const ensayo = a.source === "ClinicalTrials.gov";
     const datos = [
-      [t("ficha.autores"), a.authors || t("ficha.autores.no")],
+      [t(ensayo ? "ficha.responsables" : "ficha.autores"), a.authors || t("ficha.autores.no")],
       [t("ficha.revista"), a.journal],
-      [t("ficha.publicado"), fechaLarga(a.publication_date)],
+      [t("ficha.patrocinador"), a.patrocinador],
+      [t("ficha.estado"), estadoEnsayo(a.estado_ensayo)],
+      [t("ficha.fase"), faseEnsayo(a.fase)],
+      [t(ensayo ? "ficha.inicio" : "ficha.publicado"), fechaLarga(a.publication_date)],
       ["PMID", a.pmid],
+      [t("ficha.registro"), ensayo && a.id_externo],
       ["DOI", a.doi],
       [t("ficha.fuente"), a.source],
+      [t("ficha.tipo"), t(a.tipo === "ensayo" ? "tipo.ensayo" : "tipo.investigacion")],
       [t("ficha.anadido"), a.created_at && fechaHora(a.created_at)],
     ].filter(([, v]) => v);
 
     const tieneTexto = a.summary || a.abstract;
-    // Enlace a PubMed: se construye con el PMID (siempre válido); la url guardada es la alternativa
-    const urlPubmed = a.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(a.pmid)}/` : a.url;
+    // Enlace a la fuente original. En PubMed se construye con el PMID (siempre
+    // válido); en las demás fuentes se usa la url guardada.
+    const urlFuente = a.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(a.pmid)}/` : a.url;
     poner(contenido, 
-      a.journal && el("p", { class: "revista", texto: a.journal }),
+      el("p", { class: "revista", texto: [a.source, a.journal].filter(Boolean).join(" · ") }),
+      el("div", { class: "articulo-pie ficha-etiquetas" }, etiquetasTipo(a)),
       a.traducido && avisoTraduccion(a),
-      el("h2", { id: "ficha-titulo", texto: a.title, lang: a.traducido ? window.I18N.actual() : "en" }),
+      el("h2", { id: "ficha-titulo", texto: a.title, lang: a.traducido ? window.I18N.actual() : null }),
       el("dl", {}, datos.map(([k, v]) => [el("dt", { texto: k }), el("dd", { texto: v })])),
       a.summary && [el("h3", { texto: t("ficha.resumen") }), el("p", { class: "texto", texto: a.summary })],
       a.abstract && [el("h3", { texto: t("ficha.abstract") }), el("p", { class: "texto", id: "ficha-abstract", texto: a.abstract, lang: a.traducido ? window.I18N.actual() : "en" })],
-      !tieneTexto && el("p", { class: "nota", texto: t("ficha.sinResumen") }),
+      !tieneTexto && el("p", { class: "nota", texto: t("ficha.sinResumen", { fuente: a.source || "PubMed" }) }),
+      ensayo && el("p", { class: "nota", texto: t("ficha.avisoEnsayo") }),
       a.keywords?.length > 0 && [el("h3", { texto: t("ficha.claves") }), el("ul", { class: "palabras" }, a.keywords.map((k) => el("li", { texto: k })))],
       el("div", { class: "ficha-acciones" },
-        urlPubmed && el("a", { class: "boton", href: urlPubmed, target: "_blank", rel: "noopener noreferrer", texto: t("ficha.pubmed"), onclick: abrirEnlaceExterno }),
+        urlFuente && el("a", { class: "boton", href: urlFuente, target: "_blank", rel: "noopener noreferrer", texto: t("ficha.verEn", { fuente: a.source || "PubMed" }), onclick: abrirEnlaceExterno }),
         a.doi && el("a", { class: "boton boton-borde", href: `https://doi.org/${a.doi}`, target: "_blank", rel: "noopener noreferrer", texto: t("ficha.doi"), onclick: abrirEnlaceExterno }),
         el("button", { class: "boton boton-borde", type: "button", texto: t("ficha.cita"), onclick: () => copiarCita(a) }),
       ),
@@ -321,7 +406,7 @@ function avisoTraduccion(a) {
     const titulo = $("ficha-titulo");
     const resumen = $("ficha-abstract");
     titulo.textContent = original ? a.title_original : a.title;
-    titulo.lang = original ? "en" : window.I18N.actual();
+    titulo.lang = original ? "" : window.I18N.actual();
     if (resumen) {
       resumen.textContent = original ? a.abstract_original : a.abstract;
       resumen.lang = titulo.lang;
@@ -375,7 +460,7 @@ async function cargarEstado() {
       $("cifra-actualizacion-texto").textContent = t("cifras.ultima");
     } else if (ing.activa) {
       $("cifra-actualizacion").textContent = t("cifras.cadaDiaHora", { hora: ing.hora });
-      $("cifra-actualizacion-texto").textContent = t("cifras.autoPubmed");
+      $("cifra-actualizacion-texto").textContent = t("cifras.autoFuentes");
     }
     const partes = [];
     if (u) partes.push(u.estado === "ok" ? t("ingesta.ultima", { fecha: fechaHora(u.fin), nuevos: u.resultado.nuevos }) : t("ingesta.fallo", { fecha: fechaHora(u.fin) }));
@@ -385,11 +470,40 @@ async function cargarEstado() {
 }
 
 // ---------------------------------------------------------------------------
+// Fuentes fiables (recomendadas por Proyecto Alpha)
+// ---------------------------------------------------------------------------
+
+let fuentes = null;
+
+async function cargarFuentes() {
+  try {
+    fuentes = fuentes || (await pedir("/fuentes")).fuentes;
+  } catch {
+    $("lista-fuentes").replaceChildren();
+    return;
+  }
+  poner($("lista-fuentes"), fuentes.map((f) => el("li", { class: "fuente" },
+    el("div", { class: "fuente-cabecera" },
+      el("h3", { texto: f.nombre }),
+      el("span", { class: `etiqueta ${f.automatica ? "etiqueta-abierto" : ""}`, texto: t(f.automatica ? "fuentes.auto" : "fuentes.manual") }),
+    ),
+    el("p", { texto: t(`fuentes.${f.nombre}`) }),
+    f.automatica && el("p", { class: "nota", texto: t("fuentes.registros", { n: numero(f.registros) }) }),
+    el("div", { class: "fuente-acciones" },
+      f.automatica
+        ? el("button", { class: "boton boton-borde boton-pequeno", type: "button", texto: t("fuentes.verAqui"), onclick: () => { $("fuente").value = f.nombre; nuevaBusqueda(); } })
+        : el("a", { class: "boton boton-pequeno", href: f.busqueda, target: "_blank", rel: "noopener noreferrer", texto: t("fuentes.buscarEn", { fuente: f.nombre }) }),
+      el("a", { class: "enlace-fuente", href: f.url, target: "_blank", rel: "noopener noreferrer", texto: t("fuentes.web") }),
+    ),
+  )));
+}
+
+// ---------------------------------------------------------------------------
 // Eventos
 // ---------------------------------------------------------------------------
 
 function nuevaBusqueda(cambios = {}) {
-  const valores = {};
+  const valores = { tipo: leerURL().tipo };
   for (const k of FILTROS) valores[k] = $(k).value.trim();
   escribirURL({ ...valores, ...cambios, pagina: 1 });
   buscar();
@@ -401,6 +515,15 @@ $("limpiar").addEventListener("click", () => {
   for (const k of FILTROS) $(k).value = "";
   nuevaBusqueda();
   $("q").focus({ preventScroll: true });
+});
+// Los <select> buscan en cuanto se cambian
+for (const k of ["subtipo", "fuente"]) $(k).addEventListener("change", () => nuevaBusqueda());
+// "Ver publicaciones" de cada subtipo en la sección La enfermedad
+document.querySelector(".subtipos").addEventListener("click", (e) => {
+  const boton = e.target.closest("button[data-subtipo]");
+  if (!boton) return;
+  $("subtipo").value = boton.dataset.subtipo;
+  nuevaBusqueda();
 });
 $("sugerencias").addEventListener("click", (e) => {
   const boton = e.target.closest("button[data-q]");
@@ -435,6 +558,7 @@ window.addEventListener("scroll", marcarCabecera, { passive: true });
 window.I18N.alCambiar(() => {
   buscar();
   cargarEstado();
+  cargarFuentes();
   const { id } = leerURL();
   if (id && $("ficha").open) abrirFicha(id, true);
 });
@@ -443,4 +567,5 @@ escribirURL(leerURL(), true);
 marcarCabecera();
 buscar();
 cargarEstado();
+cargarFuentes();
 if (leerURL().id) abrirFicha(leerURL().id, true);

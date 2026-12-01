@@ -1,4 +1,4 @@
-"""Ejecuta la búsqueda en PubMed automáticamente cada día.
+"""Ejecuta la búsqueda en las fuentes (PubMed, ClinicalTrials.gov, SciELO) cada día.
 
 Se arranca y se para junto con la API (ver app/main.py). La hora se configura
 en el .env con INGESTA_HORA e INGESTA_MINUTO (por defecto, 06:00, después de
@@ -29,7 +29,7 @@ ultima_ejecucion: dict | None = None
 
 
 def tarea_ingesta() -> None:
-    """Busca en PubMed, guarda los artículos y anota el resultado."""
+    """Busca en las fuentes, guarda los artículos y anota el resultado."""
     global ultima_ejecucion
     inicio = datetime.now().astimezone()
     log.info("Ingesta diaria: empieza")
@@ -37,7 +37,7 @@ def tarea_ingesta() -> None:
         resultado = ejecutar(settings.ingesta_max_resultados)
         estado = "ok"
         log.info("Ingesta diaria: %s", resultado)
-    except Exception as e:  # PubMed caído, sin red, BD caída...
+    except Exception as e:  # sin red, BD caída...
         resultado = {"error": str(e)}
         estado = "error"
         log.exception("Ingesta diaria: ha fallado")
@@ -93,6 +93,7 @@ def estado() -> dict:
         "hora": f"{settings.ingesta_hora:02d}:{settings.ingesta_minuto:02d}",
         "zona_horaria": settings.ingesta_zona_horaria,
         "max_resultados": settings.ingesta_max_resultados,
+        "fuentes": settings.ingesta_fuentes.split(","),
         "proxima_ejecucion": proxima_ejecucion(),
         "ultima_ejecucion": ultima_ejecucion,
     }

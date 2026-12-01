@@ -15,6 +15,24 @@ Las tareas se gestionan en GitHub: **Issues** (una por tarea), tablero en
 Una entrada por sesión de trabajo. Lo más valioso para el tribunal son los
 **problemas y cómo se resolvieron**.
 
+### 2026-12-01 — Reunión con Proyecto Alpha: fuentes fiables, ensayos y enfermedad exacta
+
+- **Contexto:** la asociación (los expertos en la enfermedad) revisó la web y
+  pidió tres cambios. Detalle en [10-fuentes-y-busqueda.md](10-fuentes-y-busqueda.md).
+- **Hecho 1 — fuentes:** la información sale solo de las fuentes que ellos
+  usan. Además de PubMed se descargan cada día ClinicalTrials.gov (API v2) y
+  SciELO; Dialnet y Google Scholar no tienen API, así que la web enlaza a ellas
+  con la búsqueda preparada. Migración `003-fuentes-y-tipos.sql`.
+- **Hecho 2 — pestañas:** nueva pestaña en el buscador para separar la
+  información de médicos y científicos de los ensayos y estudios con pacientes
+  reales (columna `tipo`; en PubMed se usa el tipo de publicación oficial).
+- **Hecho 3 — enfermedad exacta:** la búsqueda pasa de "limb-girdle muscular
+  dystrophy" (todos los tipos de LGMD) a la distrofia por déficit de
+  sarcoglicanos con sus nombres antiguos y actuales (LGMD2C–2F / LGMDR3–R6).
+  `app.ingesta.depurar` quita los artículos antiguos que ya no encajan.
+  Nuevo filtro por subtipo (alfa, beta, gamma, delta).
+- **Issue:** #
+
 ### 2026-12-01 — PC de administración con Ubuntu 26.04 y guía de migración a srv-app
 
 - **Hecho:** el PC de administración pasa de Manjaro a Ubuntu 26.04 (se

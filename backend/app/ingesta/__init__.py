@@ -1,1 +1,1 @@
-"""Búsqueda automática de publicaciones en fuentes externas (PubMed)."""
+"""Búsqueda automática en las fuentes fiables: PubMed, ClinicalTrials.gov y SciELO."""

@@ -15,7 +15,7 @@ flowchart LR
         PR[Prometheus] --> G[Grafana]
         B[/Copias/]
     end
-    A -. PubMed .-> I((Internet))
+    A -. PubMed, ClinicalTrials.gov, SciELO .-> I((Internet))
     P -- rsync diario --> B
     PR -- 9100 --> srv-app
     K -- comprueba --> N
