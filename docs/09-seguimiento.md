@@ -15,6 +15,21 @@ Las tareas se gestionan en GitHub: **Issues** (una por tarea), tablero en
 Una entrada por sesión de trabajo. Lo más valioso para el tribunal son los
 **problemas y cómo se resolvieron**.
 
+### 2026-12-01 — PC de administración con Ubuntu 26.04 y guía de migración a srv-app
+
+- **Hecho:** el PC de administración pasa de Manjaro a Ubuntu 26.04 (se
+  estropeó el disco de Manjaro). Actualizados `03-red.md` y la preparación del
+  PC en `04-instalacion/sistema-base.md` (paquetes con `apt`).
+- **Hecho:** completado el anexo de `04-instalacion/srv-app.md` para pasar de
+  srv-web + srv-db a srv-app en la máquina de srv-web (192.168.248.33): copia
+  de la base de datos a través del PC de administración, restauración,
+  migraciones, permisos de `alpha_app` y reaprovechamiento de los modelos del
+  traductor. La IP de srv-app no cambia, así que no hay que tocar
+  `sistema-base.sh` ni `prometheus.yml`.
+- **Issue:** #
+
+---
+
 ### 2026-11-17 — Web y base de datos unificadas en srv-app
 
 - **Hecho:** srv-web y srv-db pasan a ser una sola máquina, **srv-app**
