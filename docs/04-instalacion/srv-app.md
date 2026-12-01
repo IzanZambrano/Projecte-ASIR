@@ -78,12 +78,19 @@ Desde el PC de administración:
 
 ## 5. Primeras publicaciones y traducción
 
-La API busca en PubMed cada día a las 06:00 (`INGESTA_HORA`). Para cargar
-artículos ya:
+La API busca cada día a las 06:00 (`INGESTA_HORA`) en PubMed,
+ClinicalTrials.gov y SciELO (`INGESTA_FUENTES`). Ver qué devuelve cada fuente
+sin guardar nada, y hacer la carga inicial completa:
 
 ```bash
-docker exec alpha-api python -m app.ingesta.guardar 50
+docker exec alpha-api python -m app.ingesta.pubmed
+docker exec alpha-api python -m app.ingesta.clinicaltrials
+docker exec alpha-api python -m app.ingesta.scielo
+docker exec alpha-api python -m app.ingesta.guardar 2000     # hasta 2000 por fuente
 ```
+
+Qué enfermedad se busca exactamente y por qué está en
+[10-fuentes-y-busqueda.md](../10-fuentes-y-busqueda.md).
 
 Los artículos se guardan en segundos; la traducción al español y al catalán
 es lenta la primera vez (10–30 min sin GPU). Para no esperar con la terminal
@@ -94,7 +101,7 @@ docker exec -d alpha-api python -m app.ingesta.traducir
 docker stats --no-stream        # alpha-traductor con CPU alta = trabajando
 ```
 
-PubMed solo da los artículos en inglés. La API traduce título y resumen al
+PubMed y ClinicalTrials.gov dan los textos en inglés; SciELO a veces en castellano o portugués (el traductor detecta el idioma). La API traduce título y resumen al
 final de cada búsqueda diaria y guarda el resultado en `paper_traducciones`;
 la web muestra cada artículo en el idioma elegido con el aviso "traducción
 automática" y un botón para ver el original. `TRADUCTOR_URL` vacío en el

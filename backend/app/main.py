@@ -5,6 +5,7 @@ import psycopg
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
+from app.api.fuentes import router as fuentes_router
 from app.api.papers import router as papers_router
 from app.config import settings
 from app.db import conectar
@@ -25,12 +26,13 @@ async def ciclo_de_vida(app: FastAPI):
 app = FastAPI(
     title="Alpha Research API",
     description="API para la búsqueda, recopilación y organización de publicaciones científicas",
-    version="0.3.0",
+    version="0.4.0",
     lifespan=ciclo_de_vida,
     root_path=settings.api_root_path,
 )
 
 app.include_router(papers_router)
+app.include_router(fuentes_router)
 
 
 @app.get("/health")
@@ -48,7 +50,7 @@ def health_check():
 
 @app.get("/ingesta/estado", tags=["ingesta"])
 def estado_ingesta():
-    """Hora programada, próxima ejecución y resultado de la última búsqueda diaria."""
+    """Hora programada, fuentes, próxima ejecución y resultado de la última búsqueda diaria."""
     return programador.estado()
 
 
