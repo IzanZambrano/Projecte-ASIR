@@ -112,11 +112,11 @@ automática" y un botón para ver el original. `TRADUCTOR_URL` vacío en el
 Cuando srv-backup esté instalada (ver [srv-backup](srv-backup.md)):
 
 ```bash
-nano ~/Projecte-ASIR/infra/srv-app/.env    # BACKUP_REMOTE=copias@IP_SRV_BACKUP:/srv/backups/alpha
+nano ~/Projecte-ASIR/infra/srv-app/.env    # BACKUP_REMOTE=copias@192.168.248.30:/srv/backups/alpha
 sudo ssh-keygen -t ed25519 -N '' -f /root/.ssh/id_ed25519
 sudo cat /root/.ssh/id_ed25519.pub
 # Pegar la clave en srv-backup: /home/copias/.ssh/authorized_keys
-sudo ssh copias@IP_SRV_BACKUP true         # aceptar la huella
+sudo ssh copias@192.168.248.30 true         # aceptar la huella
 sudo ~/Projecte-ASIR/scripts/backup.sh     # primera copia manual
 ```
 

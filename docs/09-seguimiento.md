@@ -15,6 +15,19 @@ Las tareas se gestionan en GitHub: **Issues** (una por tarea), tablero en
 Una entrada por sesión de trabajo. Lo más valioso para el tribunal son los
 **problemas y cómo se resolvieron**.
 
+### 2026-12-02 — IP de srv-backup
+
+- **Hecho:** srv-backup recibe por DHCP la IP **192.168.248.30**. Actualizada
+  en `sistema-base.sh` (`SRV_BACKUP`), `prometheus.yml`, `BACKUP_REMOTE` de
+  `.env.example` y la documentación (antes había una IP provisional,
+  192.168.116.32).
+- **Pendiente en los servidores:** `git pull` y volver a ejecutar
+  `sistema-base.sh srv-app` en srv-app (ufw del puerto 9100) y poner
+  `BACKUP_REMOTE=copias@192.168.248.30:/srv/backups/alpha` en su `.env`.
+- **Issue:** #
+
+---
+
 ### 2026-12-01 — Reunión con Proyecto Alpha: fuentes fiables, ensayos y enfermedad exacta
 
 - **Contexto:** la asociación (los expertos en la enfermedad) revisó la web y
