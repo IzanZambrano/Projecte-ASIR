@@ -11,7 +11,7 @@ set -euo pipefail
 
 # --- Red del proyecto (debe coincidir con docs/03-red.md) ---------------------
 SRV_APP=192.168.248.33        # Web + API + traductor + PostgreSQL
-SRV_BACKUP=192.168.116.32     # Copias y monitorización (IP provisional hasta que se monte)
+SRV_BACKUP=192.168.248.30     # Copias y monitorización
 RED_ADMIN=192.168.0.0/16      # Desde donde se administra por SSH
 USUARIO_ADMIN=${SUDO_USER:-admin}
 # -----------------------------------------------------------------------------

@@ -4,11 +4,12 @@ Requisito: [sistema base](sistema-base.md) aplicado con `srv-backup`
 (crea el usuario `copias` y la carpeta `/srv/backups/alpha`).
 Disco recomendado: 40 GB o más (guarda las copias).
 
-> Antes de aplicar el sistema base, la IP real de srv-backup tiene que estar en
+> IP de srv-backup: **192.168.248.30** (DHCP, reservada por MAC). Ya está en
 > `SRV_BACKUP` (`infra/comun/sistema-base.sh`), en
-> `infra/srv-backup/prometheus/prometheus.yml` y en `BACKUP_REMOTE` del `.env`
-> de srv-app. Después, volver a ejecutar `sistema-base.sh srv-app` en srv-app
-> para que deje pasar a Prometheus.
+> `infra/srv-backup/prometheus/prometheus.yml` y en `BACKUP_REMOTE` de
+> `infra/srv-app/.env.example`. Si cambia, hay que actualizar esos tres sitios
+> y el `.env` de srv-app, y volver a ejecutar `sistema-base.sh` en las dos
+> máquinas (en srv-app, para que ufw deje pasar a Prometheus al puerto 9100).
 
 ## 1. Monitorización
 
@@ -24,9 +25,9 @@ docker compose ps            # uptime-kuma, prometheus, grafana y node-exporter
 
 | Servicio | URL |
 |----------|-----|
-| Uptime Kuma | http://IP_SRV_BACKUP:3001 |
-| Grafana | http://IP_SRV_BACKUP:3000 |
-| Prometheus | http://IP_SRV_BACKUP:9090/targets |
+| Uptime Kuma | http://192.168.248.30:3001 |
+| Grafana | http://192.168.248.30:3000 |
+| Prometheus | http://192.168.248.30:9090/targets |
 
 ## 2. Recibir copias de srv-app
 

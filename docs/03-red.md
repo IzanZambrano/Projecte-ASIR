@@ -13,7 +13,7 @@
 | Máquina | IP | SO | CPU / RAM / Disco (mínimo) |
 |---------|----|----|----------------------------|
 | srv-app | 192.168.248.33 (DHCP) | Ubuntu Server 22.04 LTS | 2 / **4 GB** / 40 GB |
-| srv-backup | _pendiente_ (DHCP) | Ubuntu Server 26.04 LTS | 1 / 2 GB / 40 GB |
+| srv-backup | 192.168.248.30 (DHCP) | Ubuntu Server 26.04 LTS | 1 / 2 GB / 40 GB |
 | PC de administración | 192.168.116.16 (DHCP) | Ubuntu 26.04 LTS | — |
 
 srv-app necesita unos 4 GB de RAM: el traductor usa ~2 GB, PostgreSQL ~0,5 GB
