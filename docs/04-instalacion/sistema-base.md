@@ -8,7 +8,7 @@ se administran por SSH desde un PC con Ubuntu 26.04. Datos de red en
 | Máquina | Hostname | IP |
 |---------|----------|----|
 | Servidor 1 | `srv-app` | 192.168.248.33 (DHCP) |
-| Servidor 2 | `srv-backup` | _pendiente_ (DHCP) |
+| Servidor 2 | `srv-backup` | 192.168.248.30 (DHCP) |
 
 ## 0. Preparar el PC de administración (Ubuntu 26.04)
 
